@@ -1,0 +1,39 @@
+version: "3.8"
+
+services:
+  message_broker:
+    image: message_broker
+    container_name: message_broker
+    ports:
+      - "8005:8005"
+    environment:
+      - PORT=8005
+      - SERVICES=http://snippet:8000,http://comment:8001,http://query:8002
+
+  snippet:
+    image: snippet
+    container_name: snippet
+    ports:
+      - "8000:8000"
+    environment:
+      - MB_URL=http://message_broker:8005/events
+
+  comment:
+    image: comment
+    container_name: comment
+    ports:
+      - "8001:8001"
+    environment:
+      - MB_URL=http://message_broker:8005/events
+
+  query:
+    image: query
+    container_name: query
+    ports:
+      - "8002:8002"
+    environment:
+      - MB_URL=http://message_broker:8005/events
+
+networks:
+  microservice-network:
+    driver: bridge
